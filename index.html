@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Betu 💖</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. AESTHETICS (UNCHANGED) --- */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #fff0f5;
+            color: #4a4a4a;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .bubbly-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Moving Gradient Background */
+        .dreamy-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background: linear-gradient(120deg, #fce7f3 0%, #e0e7ff 50%, #f3e8ff 100%);
+            background-size: 200% 200%;
+            animation: gradientMove 10s ease infinite;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Background Icons */
+        .floater {
+            position: absolute; opacity: 0.6;
+            animation: floatUpDown 4s ease-in-out infinite;
+            z-index: -1;
+        }
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* --- 2. SCRATCH CARD (UPDATED) --- */
+        .scratch-card-container {
+            position: relative;
+            width: 300px; height: 380px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(236, 72, 153, 0.25);
+            transform: translateZ(0);
+        }
+        canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            touch-action: none; z-index: 20;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Clickable Code Box Style */
+        .code-box {
+            background: #fdf2f8; border: 2px dashed #f9a8d4;
+            padding: 10px 20px; border-radius: 12px;
+            cursor: pointer; transition: transform 0.1s, background 0.2s;
+        }
+        .code-box:active { transform: scale(0.95); background: #fce7f3; }
+
+        /* Toast Notification (The "Note") */
+        .toast {
+            position: fixed; bottom: 120px; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(0, 0, 0, 0.85);
+            color: white; padding: 10px 20px;
+            border-radius: 50px; font-weight: bold; font-size: 0.9rem;
+            opacity: 0; pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 100; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            width: max-content;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* --- 3. CAROUSEL (UNCHANGED) --- */
+        .carousel-container {
+            width: 100%; overflow-x: auto; display: flex; gap: 16px;
+            padding: 20px 24px 40px 24px; scroll-snap-type: x mandatory;
+            -ms-overflow-style: none; scrollbar-width: none;
+        }
+        .carousel-container::-webkit-scrollbar { display: none; }
+
+        .info-card {
+            flex: 0 0 260px; scroll-snap-align: center;
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px);
+            border: 2px solid white; border-radius: 24px; padding: 24px;
+            text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            transition: transform 0.2s; position: relative; overflow: hidden;
+        }
+        .info-card:active { transform: scale(0.95); }
+
+        /* Card Animation */
+        .card-pop { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05) rotate(2deg); }
+            100% { transform: scale(1); }
+        }
+        .swipe-hint { animation: swipeRight 1.5s infinite; }
+        @keyframes swipeRight {
+            0% { transform: translateX(0); opacity: 1; }
+            50% { transform: translateX(10px); opacity: 0.5; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        /* --- 4. HUG METER (UNCHANGED) --- */
+        .slider-container {
+            background: white; padding: 15px; border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex; align-items: center; gap: 10px;
+        }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
+            background: #ec4899; cursor: pointer; margin-top: -8px;
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 8px; cursor: pointer; background: #fce7f3; border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="pb-32">
+
+    <div class="dreamy-bg"></div>
+
+    <div id="copy-toast" class="toast">
+        <span>✅</span> Code copied! Send it to me!
+    </div>
+
+    <div class="floater text-4xl" style="top: 10%; left: 5%; animation-delay: 0s;">☁️</div>
+    <div class="floater text-3xl" style="top: 15%; right: 10%; animation-delay: 1s;">✨</div>
+    <div class="floater text-5xl" style="bottom: 20%; left: -10px; animation-delay: 2s; opacity: 0.3;">🌸</div>
+
+    <header class="text-center pt-10 mb-6 px-4 animate-fade-in-down">
+        <div class="inline-block bg-white/60 px-4 py-1 rounded-full text-xs font-bold text-pink-500 mb-2 border border-white shadow-sm">
+            SPECIAL DELIVERY 💌
+        </div>
+        <h1 class="text-5xl font-bold text-slate-800 drop-shadow-sm mb-1">
+            Happy Hug Day<br><span class="text-pink-500">Betu!</span>
+        </h1>
+        <p class="text-slate-500 text-lg">Scratch specifically for you 👇</p>
+    </header>
+
+    <div class="scratch-card-container mb-10" id="card-wrapper">
+        <div class="absolute inset-0 bg-white flex flex-col items-center justify-center p-6 text-center border-4 border-pink-100 rounded-[20px] z-10">
+            <div class="text-6xl mb-3 animate-bounce">🫂</div>
+            <h2 class="text-2xl font-bold text-pink-600 bubbly-font mb-2">Infinite Hugs!</h2>
+            <p class="text-slate-500 text-sm mb-4">
+                Redeemable anytime you feel sad, happy, or just sleepy.
+            </p>
+            
+            <div class="code-box" onclick="copyCode()">
+                <p class="text-[10px] font-bold text-pink-400 tracking-widest uppercase mb-1">TAP TO COPY CODE</p>
+                <p class="font-mono font-bold text-slate-700 text-lg tracking-wider">BETU-FOREVER</p>
+            </div>
+        </div>
+        
+        <canvas id="scratch-canvas"></canvas>
+    </div>
+
+    <section class="mb-8">
+        <div class="flex items-center justify-between px-6 mb-2">
+            <h3 class="text-xl font-bold text-slate-700 bubbly-font">Why I love your hugs</h3>
+            <span class="text-xs text-pink-400 font-bold swipe-hint">Swipe ➡</span>
+        </div>
+        
+        <div class="carousel-container">
+            <div class="info-card" onclick="popCard(this, '⚡')">
+                <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl shadow-sm">🔋</div>
+                <h4 class="font-bold text-lg text-slate-800 mb-1">The Recharge</h4>
+                <p class="text-sm text-slate-500 leading-snug">You are my portable charger. One hug and I'm back to 100%.</p>
+                <p class="text-[10px] text-pink-300 mt-3 uppercase font-bold tracking-wide">Tap me!</p>
+            </div>
+            <div class="info-card" onclick="popCard(this, '🏠')">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl shadow-sm">🏡</div>
+                <h4 class="font-bold text-lg text-slate-800 mb-1">Feels Like Home</h4>
+                <p class="text-sm text-slate-500 leading-snug">It doesn't matter where we are. Your arms are my safe space.</p>
+                <p class="text-[10px] text-pink-300 mt-3 uppercase font-bold tracking-wide">Tap me!</p>
+            </div>
+            <div class="info-card" onclick="popCard(this, '💊')">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl shadow-sm">🩹</div>
+                <h4 class="font-bold text-lg text-slate-800 mb-1">The Cure</h4>
+                <p class="text-sm text-slate-500 leading-snug">Bad day? Sad mood? Your hug fixes everything instantly.</p>
+                <p class="text-[10px] text-pink-300 mt-3 uppercase font-bold tracking-wide">Tap me!</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="fixed bottom-0 left-0 w-full bg-white/80 backdrop-blur-md border-t border-white p-4 z-50 rounded-t-3xl shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+        <div class="mb-4">
+            <div class="flex justify-between text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">
+                <span>Gentle</span>
+                <span>Tight Squeeze</span>
+            </div>
+            <div class="slider-container h-10">
+                <span class="text-lg">🧸</span>
+                <input type="range" min="1" max="100" value="50" id="hug-slider" oninput="updateSlider(this)">
+                <span class="text-lg" id="slider-emoji">😌</span>
+            </div>
+        </div>
+        <button onclick="sendHug()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold py-3.5 rounded-xl shadow-lg transform transition active:scale-95 flex items-center justify-center gap-2">
+            Send Hug Now 🚀
+        </button>
+    </footer>
+
+    <script>
+        // --- 1. CARD POP INTERACTION ---
+        function popCard(element, emojiType) {
+            element.classList.remove('card-pop');
+            void element.offsetWidth; // trigger reflow
+            element.classList.add('card-pop');
+            if (navigator.vibrate) navigator.vibrate(10);
+
+            let colors = ['#ff0000', '#ffa500'];
+            if(emojiType === '⚡') colors = ['#fbbf24', '#f59e0b']; 
+            if(emojiType === '🏠') colors = ['#60a5fa', '#3b82f6']; 
+
+            const rect = element.getBoundingClientRect();
+            const x = (rect.left + rect.width / 2) / window.innerWidth;
+            const y = (rect.top + rect.height / 2) / window.innerHeight;
+
+            confetti({ particleCount: 15, spread: 60, origin: { x: x, y: y }, colors: colors, gravity: 0.8 });
+        }
+
+        // --- 2. HUG SLIDER LOGIC ---
+        function updateSlider(slider) {
+            const emoji = document.getElementById('slider-emoji');
+            const val = slider.value;
+            if(val < 30) emoji.innerText = "😌";
+            else if(val < 70) emoji.innerText = "🤗";
+            else if(val < 90) emoji.innerText = "🥰";
+            else emoji.innerText = "🥵";
+        }
+
+        // --- 3. SEND HUG ---
+        function sendHug() {
+            if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+            const intensity = document.getElementById('hug-slider').value;
+            let particleCount = 50;
+            if(intensity > 80) particleCount = 150;
+            confetti({ particleCount: particleCount, spread: 100, origin: { y: 0.9 }, colors: ['#ec4899', '#f43f5e'] });
+        }
+
+        // --- 4. COPY CODE FEATURE ---
+        function copyCode() {
+            const code = "BETU-FOREVER";
+            navigator.clipboard.writeText(code).then(() => {
+                // Show Toast
+                const toast = document.getElementById('copy-toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+                
+                // Mini Confetti
+                const rect = document.querySelector('.code-box').getBoundingClientRect();
+                const x = (rect.left + rect.width / 2) / window.innerWidth;
+                const y = (rect.top + rect.height / 2) / window.innerHeight;
+                confetti({ particleCount: 30, spread: 50, origin: { x: x, y: y }, colors: ['#4ade80', '#22c55e'] });
+            });
+        }
+
+        // --- 5. SCRATCH CARD SETUP & AUTO REVEAL ---
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('card-wrapper');
+        let isRevealed = false;
+
+        function initCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            // Gradient
+            const grd = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grd.addColorStop(0, '#fbcfe8'); 
+            grd.addColorStop(1, '#f9a8d4'); 
+            ctx.fillStyle = grd;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Text
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.font = "bold 24px Fredoka";
+            ctx.fillStyle = "#be185d";
+            ctx.textAlign = "center";
+            ctx.fillText("Hidden Message", canvas.width/2, canvas.height/2 - 15);
+            ctx.font = "16px Nunito";
+            ctx.fillText("(Scratch Me)", canvas.width/2, canvas.height/2 + 15);
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function scratch(e) {
+            if (isRevealed) return;
+            const pos = getPos(e);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 30, 0, Math.PI * 2);
+            ctx.fill();
+            if (Math.random() > 0.1) checkWin();
+        }
+
+        function checkWin() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let clearPixels = 0;
+            const total = imageData.data.length / 4;
+            // Sampling for performance
+            for (let i = 0; i < total; i += 10) if (imageData.data[i * 4 + 3] === 0) clearPixels++;
+            
+            // THRESHOLD TO WIN (45%)
+            if ((clearPixels / (total / 10)) > 0.45) {
+                isRevealed = true;
+                
+                // 1. Fade out canvas
+                canvas.style.opacity = "0";
+                setTimeout(() => canvas.style.display = 'none', 800);
+                
+                // 2. TRIGGER MASSIVE CONFETTI
+                triggerWinConfetti();
+                
+                // 3. Vibrate
+                if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            }
+        }
+
+        function triggerWinConfetti() {
+            const duration = 2000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ec4899', '#f472b6']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ec4899', '#f472b6']
+                });
+
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        window.addEventListener('load', initCanvas);
+        canvas.addEventListener('mousedown', (e) => { canvas.onmousemove = scratch; scratch(e); });
+        window.addEventListener('mouseup', () => canvas.onmousemove = null);
+        canvas.addEventListener('touchstart', (e) => { canvas.ontouchmove = scratch; scratch(e); }, {passive: false});
+        window.addEventListener('touchend', () => canvas.ontouchmove = null);
+
+    </script>
+</body>
+</html>
